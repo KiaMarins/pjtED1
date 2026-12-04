@@ -1,6 +1,7 @@
 //Funcoes feitas
 
 //ROLLBACK
+#define MAX_TRANS 61
 static int contaTransacoes(const BlocoNaoMinerado *b);
 
 void rollback(BlocoMinerado *inicio, unsigned int carteiraOriginal[256], int p, int q){
@@ -48,4 +49,72 @@ static int contaTransacoes(const BlocoNaoMinerado *b){
     n--;
   }
   return n;
+}
+
+//copiaOrdenaImprimeNonce
+#define MAX_TRANS 61
+#define POS_MINERADOR 183
+
+static int  contaTransacoes(const BlocoNaoMinerado *b);
+static void imprimeHash(const unsigned char *h);
+static void imprimeBlocoCompleto(const BlocoMinerado *b);
+static int  comparaNonce(const void *a, const void *b);
+
+void copiaOrdenaImprimeNonce(BlocoMinerado *inicio, int n){
+  if(n <= 0) //validação do n
+    return;
+
+  BlocoMinerado *vetor = malloc(n * sizeof(BlocoMinerado)); //alocação do vetor
+  if(vetor == NULL){
+    printf("Erro de alocacao\n");
+    return;
+  }
+
+  int cont = 0;
+  for(BlocoMinerado *b = inicio; b != NULL && cont < n; b = b->proximo){
+    vetor[cont] = *b;             //copiar blocos
+    vetor[cont].proximo = NULL;   //a cópia não pertence à lista
+    cont++;
+  }
+
+  qsort(vetor, cont, sizeof(BlocoMinerado), comparaNonce); //ordenação do vetor
+
+  for(int i = 0; i < cont; i++)
+    imprimeBlocoCompleto(&vetor[i]);                       //imprimir o vetor
+
+  free(vetor);
+}
+
+static int comparaNonce(const void *a, const void *b){ 
+  unsigned int x = ((const BlocoMinerado *)a)->bloco.nonce;         //comparação dos nonces
+  unsigned int y = ((const BlocoMinerado *)b)->bloco.nonce;
+  return (x > y) - (x < y);
+}
+
+//imprime um hash em hexadecimal (32 bytes = 64 caracteres)
+static void imprimeHash(const unsigned char *h){
+  for(int i = 0; i < SHA256_DIGEST_LENGTH; i++)
+    printf("%02x", h[i]);
+  printf("\n");
+}
+
+//imprime todos os dados de um bloco minerado
+static void imprimeBlocoCompleto(const BlocoMinerado *b){
+  printf("Bloco: %u\n", b->bloco.numero);
+  printf("Nonce: %u\n", b->bloco.nonce);
+
+  if(b->bloco.numero == 1){
+    printf("Data: %.183s\n", (const char *)b->bloco.data);
+  } else {
+    int n = contaTransacoes(&b->bloco);
+    printf("Transacoes (%d):\n", n);
+    for(int i = 0; i < n; i++)
+      printf("  %u -> %u : %u\n", b->bloco.data[3*i],
+             b->bloco.data[3*i + 1], b->bloco.data[3*i + 2]);
+  }
+
+  printf("Minerador: %u\n", b->bloco.data[POS_MINERADOR]);
+  printf("Hash anterior: "); imprimeHash(b->bloco.hashAnterior);
+  printf("Hash: ");          imprimeHash(b->hash);
+  printf("-----------------------------\n");
 }
