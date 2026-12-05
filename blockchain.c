@@ -119,12 +119,23 @@ static void imprimeBlocoCompleto(const BlocoMinerado *b){
   printf("-----------------------------\n");
 }
 
-//gera numero pseudoaleatorio
+// gera um numero pseudoaleatorio entre p e q (os dois inclusos)
+// rand: o mesmo gerador em todas as chamadas (semente 1234567)
 unsigned long geraAleatorio(MTRand *rand, unsigned long p, unsigned long q){
 
-  //gera um numero dentro do intervalo informado
+  // o resto da divisao fica entre 0 e (q - p)
+  // somando p, o resultado cai entre p e q
   unsigned long a = p + genRandLong(rand) % (q - p + 1);
 
   return a;
 }
 
+// Calcula o SHA-256 de um bloco ainda nao minerado.
+// bloco: endereco do bloco que sera lido
+// hashResult: vetor de 32 posicoes onde o hash e guardado
+void calculaSHA256(BlocoNaoMinerado *bloco, unsigned char *hashResult)
+{
+    // o cast trata a struct como uma sequencia de bytes
+    // o sizeof diz quantos bytes ler (o bloco inteiro)
+    SHA256((unsigned char *)bloco, sizeof(BlocoNaoMinerado), hashResult);
+}
