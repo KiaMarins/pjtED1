@@ -118,3 +118,13 @@ static void imprimeBlocoCompleto(const BlocoMinerado *b){
   printf("Hash: ");          imprimeHash(b->hash);
   printf("-----------------------------\n");
 }
+
+//gera numero pseudoaleatorio
+unsigned long geraAleatorio(MTRand *rand, unsigned long p, unsigned long q){
+
+  //gera um numero dentro do intervalo informado
+  unsigned long a = p + genRandLong(rand) % (q - p + 1);
+
+  return a;
+}
+
