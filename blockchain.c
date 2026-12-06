@@ -51,6 +51,7 @@ static int contaTransacoes(const BlocoNaoMinerado *b){
   return n;
 }
 
+
 //copiaOrdenaImprimeNonce
 #define MAX_TRANS 61
 #define POS_MINERADOR 183
@@ -94,7 +95,7 @@ static int comparaNonce(const void *a, const void *b){
 //imprime um hash em hexadecimal (32 bytes = 64 caracteres)
 static void imprimeHash(const unsigned char *h){
   for(int i = 0; i < SHA256_DIGEST_LENGTH; i++)
-    printf("%02x", h[i]);
+    printf("%02x", h[i]);  //imprime um byte do hash
   printf("\n");
 }
 
@@ -104,7 +105,7 @@ static void imprimeBlocoCompleto(const BlocoMinerado *b){
   printf("Nonce: %u\n", b->bloco.nonce);
 
   if(b->bloco.numero == 1){
-    printf("Data: %.183s\n", (const char *)b->bloco.data);
+    printf("Data: %.183s\n", (const char *)b->bloco.data);  //imprime no máximo 183 caracteres
   } else {
     int n = contaTransacoes(&b->bloco);
     printf("Transacoes (%d):\n", n);
@@ -118,6 +119,28 @@ static void imprimeBlocoCompleto(const BlocoMinerado *b){
   printf("Hash: ");          imprimeHash(b->hash);
   printf("-----------------------------\n");
 }
+
+//Desaloca Blockchain
+void desalocaBlockchain(BlocoMinerado **inicio){
+  BlocoMinerado *atual = *inicio;
+  while(atual != NULL){
+    BlocoMinerado *prox = atual->proximo;                    //guarda o próximo antes do free
+    printf("Desalocando bloco %u\n", atual->bloco.numero);   //imprime antes de liberar
+    free(atual);
+    atual = prox;
+  }
+  *inicio = NULL;
+}
+
+
+//Desaloca bloco não minerado
+void desalocaBlocoNaoMinerado(BlocoNaoMinerado **aux){
+  if(aux != NULL && *aux != NULL){   //confere se há algo para liberar
+    free(*aux);                      //libera o bloco
+    *aux = NULL;                     //evita ponteiro pendurado na main
+  }
+}
+
 
 // gera um numero pseudoaleatorio entre p e q (os dois inclusos)
 // rand: o mesmo gerador em todas as chamadas (semente 1234567)
