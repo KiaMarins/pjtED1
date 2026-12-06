@@ -7,24 +7,51 @@
 //Funcao imprime blocoMinerado dado o identificador
 void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 {
-  int i;
+  int i, nunca = 0;
 	while(inicio != NULL){
 		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
 		if(inicio->bloco.numero == numBloco)//achou o identificador
 		{//uso -> e depois . pq bloco nao he um ponrteiro, entao uso .
+      nunca = 1;
 			printf("\nNumero: %u", inicio->bloco.numero);
-			printf("\nNounce: %u", inicio->bloco.nonce);
-			printf("\nData: %s", inicio->bloco.data);
+			printf("\nNonce: %u", inicio->bloco.nonce);
+			//imprime a longa data
+      if (inicio->bloco.numero == 1)
+        printf("\nData: %s", inicio->bloco.data); //tem so uma msg
+      else
+      {//assim sai fomatado
+        printf("\nTransacoes:");
+        int j;
+        for (j = 0; j < 183; j += 3) {
+          unsigned char origem = inicio->bloco.data[j];
+          unsigned char destino = inicio->bloco.data[j + 1];
+          unsigned char valor = inicio->bloco.data[j + 2];
+
+        //se der 3 0's, chegamos ao minerador na vdd
+        if (origem == 0 && destino == 0 && valor == 0) {
+            break;
+        }
+
+        printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
+    }
+    printf("\nMinerador: %u", inicio->bloco.data[183]);
+      }
+      //termina de imprimir o longa dt
+
+			printf("\nHash anterior: ");
 			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
-				printf("Hash: %02x", inicio->hash[i]);//f iz assim pq dec != int
+				printf("%02x", inicio->bloco.hashAnterior[i]);
+
+      printf("\nHash: ");
+      for(i=0;i<SHA256_DIGEST_LENGTH;i++)
+				printf("%02x", inicio->hash[i]);
+
 			printf("\nProximo: %p", inicio->proximo);
 			return ;
 		}
-		else if(inicio->proximo == NULL)
-			return ;
-		else//move
 			inicio=inicio->proximo;
 	}
+  if(nunca == 0) printf("Nunhum bloco encontrado");
 	
 	return ;
 }
@@ -59,7 +86,7 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
         printf("\nTransacoes:");
         int j;
         for (j = 0; j < 183; j += 3) {
-         unsigned char origem = inicio->bloco.data[j];
+          unsigned char origem = inicio->bloco.data[j];
           unsigned char destino = inicio->bloco.data[j + 1];
           unsigned char valor = inicio->bloco.data[j + 2];
 
@@ -68,7 +95,7 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
             break;
         }
 
-        printf("\n  Origem: %u | Destino: %u | Valor: %u BTC", origem, destino, valor);
+        printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
     }
     printf("\nMinerador: %u", inicio->bloco.data[183]);
       }
