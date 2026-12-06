@@ -7,7 +7,7 @@
 //Funcao imprime blocoMinerado dado o identificador
 void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 {
-  int i, nunca = 0;
+  int i, nunca = 0,j;
 	while(inicio != NULL){
 		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
 		if(inicio->bloco.numero == numBloco)//achou o identificador
@@ -21,7 +21,6 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
       else
       {//assim sai fomatado
         printf("\nTransacoes:");
-        int j;
         for (j = 0; j < 183; j += 3) {
           unsigned char origem = inicio->bloco.data[j];
           unsigned char destino = inicio->bloco.data[j + 1];
@@ -58,20 +57,46 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 
 void imprimeTransacaoBloco(BlocoMinerado *inicio)
 {
+  int transacao =0, j;
   if(inicio == NULL) return ;
   imprimeTransacaoBloco(inicio->proximo);
 
 			printf("\nNumero: %u", inicio->bloco.numero);
-			printf("\nData: %s", inicio->bloco.data);//resolver depois
-      //contar a quantidde de trwnsaoes
-      printf("\n----------------------------------");
+			//imprime a longa data
+      if (inicio->bloco.numero == 1){
+        printf("\nData: %s", inicio->bloco.data); //tem so uma msg
+        transacao++;
+      }
+        
+      else
+      {//assim sai fomatado
+        printf("\nTransacoes:");
+        for (j = 0; j < 183; j += 3) {
+          unsigned char origem = inicio->bloco.data[j];
+          unsigned char destino = inicio->bloco.data[j + 1];
+          unsigned char valor = inicio->bloco.data[j + 2];
+
+        //se der 3 0's, chegamos ao minerador na vdd
+        if (origem == 0 && destino == 0 && valor == 0) {
+            break;
+        }
+
+        printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
+        transacao++;
+    }
+    printf("\nMinerador: %u", inicio->bloco.data[183]);
+    
+      }
+      //termina de imprimir o longa dt
+
+    printf("Transacoes totais: %d", transacao);
       
 	return ;
 }
 
 void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
 {
-  int num =0, i;
+  int num =0, i,j;
   while(inicio != NULL){
 		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
 		if(inicio->bloco.data[183] == endereco)//achou o identificador sem passar n
@@ -84,7 +109,6 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
       else
       {//assim sai fomatado
         printf("\nTransacoes:");
-        int j;
         for (j = 0; j < 183; j += 3) {
           unsigned char origem = inicio->bloco.data[j];
           unsigned char destino = inicio->bloco.data[j + 1];
