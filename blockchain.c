@@ -2,6 +2,8 @@
 
 //ROLLBACK
 #define MAX_TRANS 61
+#define POS_MINERADOR 183
+#define RECOMPENSA 50
 static int contaTransacoes(const BlocoNaoMinerado *b);
 
 void rollback(BlocoMinerado *inicio, unsigned int carteiraOriginal[256], int p, int q){
@@ -55,6 +57,7 @@ static int contaTransacoes(const BlocoNaoMinerado *b){
 //copiaOrdenaImprimeNonce
 #define MAX_TRANS 61
 #define POS_MINERADOR 183
+#define RECOMPENSA 50
 
 static int  contaTransacoes(const BlocoNaoMinerado *b);
 static void imprimeHash(const unsigned char *h);
@@ -120,7 +123,12 @@ static void imprimeBlocoCompleto(const BlocoMinerado *b){
   printf("-----------------------------\n");
 }
 
+
 //Desaloca Blockchain
+#define MAX_TRANS 61
+#define POS_MINERADOR 183
+#define RECOMPENSA 50
+
 void desalocaBlockchain(BlocoMinerado **inicio){
   BlocoMinerado *atual = *inicio;
   while(atual != NULL){
@@ -134,6 +142,10 @@ void desalocaBlockchain(BlocoMinerado **inicio){
 
 
 //Desaloca bloco não minerado
+#define MAX_TRANS 61
+#define POS_MINERADOR 183
+#define RECOMPENSA 50
+
 void desalocaBlocoNaoMinerado(BlocoNaoMinerado **aux){
   if(aux != NULL && *aux != NULL){   //confere se há algo para liberar
     free(*aux);                      //libera o bloco
