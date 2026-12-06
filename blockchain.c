@@ -262,3 +262,81 @@ void calculaSHA256(BlocoNaoMinerado *bloco, unsigned char *hashResult)
     // o sizeof diz quantos bytes ler (o bloco inteiro)
     SHA256((unsigned char *)bloco, sizeof(BlocoNaoMinerado), hashResult);
 }
+
+//Funções Leonardo
+
+//17
+BlocoNaoMinerado alocaBlocoNaoMinerado(unsigned int numero, const unsigned char hashAnterior[SHA256_DIGEST_LENGTH]) {
+    BlocoNaoMinerado bloco;
+    int i;
+
+    bloco.numero = numero;
+    bloco.nonce = 0;
+
+    for (i = 0; i < 184; i++)
+        bloco.data[i] = 0;
+
+    for (i = 0; i < SHA256_DIGEST_LENGTH; i++) {
+        if (hashAnterior != NULL)
+            bloco.hashAnterior[i] = hashAnterior[i];
+        else
+            bloco.hashAnterior[i] = 0;
+    }
+
+    return bloco;
+}
+
+//18
+BlocoMinerado* alocaBlocoMinerado(BlocoNaoMinerado bloco, const unsigned char hash[SHA256_DIGEST_LENGTH]) {
+    BlocoMinerado *novo;
+    int i;
+
+    novo = malloc(sizeof(BlocoMinerado));
+    if (novo == NULL)
+        return NULL;
+
+    novo->bloco = bloco;
+    for (i = 0; i < SHA256_DIGEST_LENGTH; i++)
+        novo->hash[i] = hash[i];
+    novo->proximo = NULL;
+
+    return novo;
+}
+
+//14
+void insereBlocoBlockchain(BlocoMinerado **inicio, BlocoNaoMinerado bloco, unsigned char hash[SHA256_DIGEST_LENGTH]) {
+    if (*inicio == NULL) {
+        *inicio = alocaBlocoMinerado(bloco, hash);
+        if (*inicio == NULL)
+            printf("Erro: falha de alocacao no bloco %u\n", bloco.numero);
+        return;
+    }
+    insereBlocoBlockchain(&((*inicio)->proximo), bloco, hash);
+}
+
+//15
+void atualizaCarteira(unsigned int carteira[256], BlocoNaoMinerado *bloco) {
+    int i;
+    unsigned char origem, destino, valor, minerador;
+
+    if (bloco->numero > 1) {
+        for (i = 0; i < 61; i++) {    
+            origem = bloco->data[3 * i];
+            destino = bloco->data[3 * i + 1];
+            valor = bloco->data[3 * i + 2];
+
+            if (carteira[origem] >= valor) {
+                carteira[origem] = carteira[origem] - valor;
+                carteira[destino] = carteira[destino] + valor;
+            } else {
+                printf("Aviso: transacao %d do bloco %u ignorada (saldo insuficiente)\n", i + 1, bloco->numero);
+            }
+        }
+    }
+
+    minerador = bloco->data[183];                      
+    carteira[minerador] = carteira[minerador] + 50;     
+}
+
+//16
+//salvar em arquivo
