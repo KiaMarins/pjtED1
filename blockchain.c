@@ -1,4 +1,38 @@
-//Funcoes feitas
+#include "cabecalho.h"
+//as structs sao importadas do cabecalho
+
+//KIA inicio
+//Funcao imprime blocoMinerado dado o identificador
+void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
+{
+	int i;
+	while(inicio != NULL){
+		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
+		if(inicio->bloco.numero == numBloco)//achou o identificador
+		{//uso -> e depois . pq bloco nao he um ponrteiro, entao uso .
+			printf("\nNumero: %u", inicio->bloco.numero);
+			printf("\nNounce: %u", inicio->bloco.nonce);
+			printf("\nData: %s", inicio->bloco.data);
+			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
+				printf("Hash: %02x", inicio->hash[i]); // pq nao deu pra imprimir do outro jeito?
+			printf("\nProximo: %p", inicio->proximo);
+			return ;
+		}
+		else if(inicio->proximo == NULL)
+			return ;
+		else//move
+			inicio=inicio->proximo;
+	}
+	
+	return ;
+}
+
+void imprimeTransacaoBloco(BlocoMinerado *inicio)
+{
+	return ;
+}
+//KIA final
+
 
 //ROLLBACK
 #define MAX_TRANS 61
