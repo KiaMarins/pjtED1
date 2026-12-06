@@ -79,7 +79,7 @@ int main()
                 break;
 
             default:
-                printf("\nOpcao invalida! Tente novamente.\n");
+                printf("\nOp invalida, tente outra \n\n\n");
                 break;
         }
     }

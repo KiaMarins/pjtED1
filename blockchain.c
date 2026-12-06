@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include "cabecalho.h"
 //as structs sao importadas do cabecalho
 
@@ -5,7 +7,7 @@
 //Funcao imprime blocoMinerado dado o identificador
 void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 {
-	int i;
+  int i;
 	while(inicio != NULL){
 		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
 		if(inicio->bloco.numero == numBloco)//achou o identificador
@@ -14,7 +16,7 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 			printf("\nNounce: %u", inicio->bloco.nonce);
 			printf("\nData: %s", inicio->bloco.data);
 			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
-				printf("Hash: %02x", inicio->hash[i]); // pq nao deu pra imprimir do outro jeito?
+				printf("Hash: %02x", inicio->hash[i]);//f iz assim pq dec != int
 			printf("\nProximo: %p", inicio->proximo);
 			return ;
 		}
@@ -29,7 +31,65 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 
 void imprimeTransacaoBloco(BlocoMinerado *inicio)
 {
+  if(inicio == NULL) return ;
+  imprimeTransacaoBloco(inicio->proximo);
+
+			printf("\nNumero: %u", inicio->bloco.numero);
+			printf("\nData: %s", inicio->bloco.data);//resolver depois
+      //contar a quantidde de trwnsaoes
+      printf("\n----------------------------------");
+      
 	return ;
+}
+
+void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
+{
+  int num =0, i;
+  while(inicio != NULL){
+		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
+		if(inicio->bloco.data[183] == endereco)//achou o identificador sem passar n
+		{//uso -> e depois . pq bloco nao he um ponrteiro, entao uso .
+			printf("\nNumero: %u", inicio->bloco.numero);
+			printf("\nNonce: %u", inicio->bloco.nonce);
+			//mais complicado imprimir a data
+      if (inicio->bloco.numero == 1)
+        printf("\nData: %s", inicio->bloco.data); //tem so uma msg
+      else
+      {//assim sai fomatado
+        printf("\nTransacoes:");
+        int j;
+        for (j = 0; j < 183; j += 3) {
+         unsigned char origem = inicio->bloco.data[j];
+          unsigned char destino = inicio->bloco.data[j + 1];
+          unsigned char valor = inicio->bloco.data[j + 2];
+
+        //se der 3 0's, chegamos ao minerador na vdd
+        if (origem == 0 && destino == 0 && valor == 0) {
+            break;
+        }
+
+        printf("\n  Origem: %u | Destino: %u | Valor: %u BTC", origem, destino, valor);
+    }
+    printf("\nMinerador: %u", inicio->bloco.data[183]);
+      }
+
+      printf("\nHash anterior: ");
+			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
+				printf("%02x", inicio->bloco.hashAnterior[i]);
+
+      printf("\nHash: ");
+      for(i=0;i<SHA256_DIGEST_LENGTH;i++)
+				printf("%02x", inicio->hash[i]);
+
+			printf("\nProximo: %p", inicio->proximo);
+			num++;
+		}
+		
+    if(num==n) return ;
+    inicio=inicio->proximo;
+    
+	}
+  return ;
 }
 //KIA final
 
