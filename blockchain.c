@@ -262,7 +262,20 @@ void calculaSHA256(BlocoNaoMinerado *bloco, unsigned char *hashResult)
     // o sizeof diz quantos bytes ler (o bloco inteiro)
     SHA256((unsigned char *)bloco, sizeof(BlocoNaoMinerado), hashResult);
 }
+void inicializaBlocoGenesis(BlocoNaoMinerado *bloco, MTRand *rand) {
+    bloco->numero = 1;
+    bloco->nonce = 0;  // a mineracao vai incrementar depois
 
+    // zera o data antes de copiar a mensagem, senao sobra lixo e muda o hash
+    memset(bloco->data, 0, sizeof(bloco->data));
+    strcpy((char *)bloco->data, "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks");
+
+    // ultimo byte recebe um valor aleatorio entre 0 e 255
+    bloco->data[183] = geraAleatorio(rand, 0, 255);
+
+    // nao existe bloco anterior, entao o hash anterior fica zerado
+    memset(bloco->hashAnterior, 0, SHA256_DIGEST_LENGTH);
+}
 //Funções Leonardo
 
 //17
