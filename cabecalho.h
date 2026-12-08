@@ -1,7 +1,6 @@
 //prototipos
 #include <openssl/sha.h>
 #include "mtwister.h"
-#include "blockchain.c"
 
 typedef struct {
     unsigned int numero;
