@@ -511,3 +511,54 @@ void atualizaCarteira(unsigned int carteira[256], BlocoNaoMinerado *bloco) {
 
 //16
 //salvar em arquivo
+
+void salvaArquivoBlockchain(BlocoMinerado *inicio, const char *nomeArquivo) {
+    FILE *arq;
+    BlocoMinerado *atual;
+    int i;
+    int total = 0;
+
+    arq = fopen(nomeArquivo, "w");
+    if (arq == NULL) {
+        printf("Erro: nao foi possivel abrir o arquivo %s\n", nomeArquivo);
+        return;
+    }
+
+    atual = inicio;
+    while (atual != NULL) {
+        fprintf(arq, "Bloco: %u\n", atual->bloco.numero);
+        fprintf(arq, "Nonce: %u\n", atual->bloco.nonce);
+        fprintf(arq, "Minerador: %u\n", atual->bloco.data[183]);
+
+        fprintf(arq, "Hash anterior: ");
+        for (i = 0; i < SHA256_DIGEST_LENGTH; i++)
+            fprintf(arq, "%02x", atual->bloco.hashAnterior[i]);
+        fprintf(arq, "\n");
+
+        fprintf(arq, "Hash: ");
+        for (i = 0; i < SHA256_DIGEST_LENGTH; i++)
+            fprintf(arq, "%02x", atual->hash[i]);
+        fprintf(arq, "\n");
+
+        if (atual->bloco.numero == 1) {
+            fprintf(arq, "Mensagem do genesis: ");
+            for (i = 0; i < 183 && atual->bloco.data[i] != 0; i++)
+                fprintf(arq, "%c", atual->bloco.data[i]);
+            fprintf(arq, "\n");
+        }
+
+        fprintf(arq, "Data:");
+        for (i = 0; i < 184; i++) {
+            if (i % 16 == 0)
+                fprintf(arq, "\n");
+            fprintf(arq, " %3u", atual->bloco.data[i]);
+        }
+        fprintf(arq, "\n\n");
+
+        total++;
+        atual = atual->proximo;
+    }
+
+    fprintf(arq, "Total de blocos: %d\n", total);
+    fclose(arq);
+}
