@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include "cabecalho.h"
 //as structs sao importadas do cabecalho
@@ -146,10 +147,6 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
 
 
 //Funções Yuri
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "cabecalho.h"
 
 #define MAX_TRANS 61       //máximo de transações por bloco 
 #define POS_MINERADOR 183  //posição do minerador no vetor data
