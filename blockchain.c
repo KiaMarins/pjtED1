@@ -418,6 +418,22 @@ void inicializaBlocoGenesis(BlocoNaoMinerado *bloco, MTRand *rand) {
     // nao existe bloco anterior, entao o hash anterior fica zerado
     memset(bloco->hashAnterior, 0, SHA256_DIGEST_LENGTH);
 }
+// Minera o bloco: procura um nonce que faça o hash começar com um byte zero
+int mineraBloco(BlocoNaoMinerado *bloco, unsigned char *hashResult){
+    // calcula o hash com o nonce inicial do bloco
+    calculaSHA256(bloco, hashResult);
+
+    // enquanto o primeiro byte do hash não for 0, o bloco não é válido
+    while(hashResult[0] != 0)
+    {
+        bloco -> nonce++;                  // tenta o próximo nonce
+        calculaSHA256(bloco, hashResult);  // recalcula o hash com o novo valor
+    }
+
+    // saiu do laço, então achou um hash válido
+    // (bloco->nonce e hashResult ficam com os valores encontrados)
+    return 1;
+}
 //Funções Leonardo
 
 //17
