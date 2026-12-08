@@ -434,6 +434,122 @@ int mineraBloco(BlocoNaoMinerado *bloco, unsigned char *hashResult){
     // (bloco->nonce e hashResult ficam com os valores encontrados)
     return 1;
 }
+// Limite de valor por transacao (data guarda 1 byte; enunciado: 0 a 50)
+#define LIMITE_VALOR 50
+
+// No da lista de enderecos com bitcoins
+typedef struct NoSaldo {
+    unsigned int endereco;
+    unsigned int saldo;
+    struct NoSaldo *proximo;
+} NoSaldo;
+
+// Estado persistente entre as chamadas
+static NoSaldo *listaSaldo = NULL;
+static unsigned int tamanhoSaldo = 0;
+static int listaIniciada = 0;
+static unsigned int ultimoMinerador;
+
+// Soma valor ao endereco na lista; se nao esta, entra no inicio
+static void somaNaLista(unsigned int endereco, unsigned int valor)
+{
+    NoSaldo *n = listaSaldo;
+    while (n != NULL && n->endereco != endereco)
+        n = n->proximo;
+
+    if (n != NULL)
+    {
+        n->saldo += valor;
+        return;
+    }
+
+    NoSaldo *novo = malloc(sizeof(NoSaldo));
+    if (novo == NULL)
+    {
+        printf("Erro de alocacao\n");
+        return;
+    }
+    novo->endereco = endereco;
+    novo->saldo = valor;
+    novo->proximo = listaSaldo;
+    listaSaldo = novo;
+    tamanhoSaldo++;
+}
+
+// Gera quantidade, minerador e transacoes do bloco (uma chamada por bloco, do 2 ao 500)
+void geraTransacoesBloco(BlocoNaoMinerado *bloco, unsigned int carteira[256], MTRand *rand)
+{
+    // sincroniza a lista com a recompensa do bloco anterior
+    if (!listaIniciada)
+    {
+        for (int i = 0; i < 256; i++)
+            if (carteira[i] > 0)
+                somaNaLista(i, carteira[i]);
+        listaIniciada = 1;
+    }
+    else
+    {
+        somaNaLista(ultimoMinerador, 50);
+    }
+
+    // ordem: quantidade, minerador, origem, destino, valor
+    unsigned long quantidade = geraAleatorio(rand, 0, 61);
+
+    bloco->data[183] = geraAleatorio(rand, 0, 255);
+    ultimoMinerador = bloco->data[183];
+
+    for (unsigned long t = 0; t < quantidade; t++)
+    {
+        unsigned long origem;
+        unsigned long limite = 0;
+        NoSaldo *noOrigem = NULL;
+
+        if (tamanhoSaldo == 0)
+        {
+            // lista vazia: origem aleatoria e valor 0
+            origem = geraAleatorio(rand, 0, 255);
+        }
+        else
+        {
+            // sorteia a posicao (1 ate o tamanho) e anda ate ela
+            unsigned long pos = geraAleatorio(rand, 1, tamanhoSaldo);
+            noOrigem = listaSaldo;
+            for (unsigned long c = 1; c < pos; c++)
+                noOrigem = noOrigem->proximo;
+
+            origem = noOrigem->endereco;
+            limite = noOrigem->saldo;
+            if (limite > LIMITE_VALOR)
+                limite = LIMITE_VALOR;
+        }
+
+        unsigned long destino = geraAleatorio(rand, 0, 255);
+        unsigned long valor   = geraAleatorio(rand, 0, limite);
+
+        bloco->data[t*3]     = origem;
+        bloco->data[t*3 + 1] = destino;
+        bloco->data[t*3 + 2] = valor;
+
+        // sem origem na lista ou valor 0: a lista nao muda
+        if (noOrigem == NULL || valor == 0)
+            continue;
+
+        // debita a origem e credita o destino
+        noOrigem->saldo -= valor;
+        somaNaLista(destino, valor);
+
+        // se a origem zerou, remove da lista (por ultimo, para noOrigem continuar valido)
+        if (noOrigem->saldo == 0)
+        {
+            NoSaldo **p = &listaSaldo;
+            while (*p != noOrigem)
+                p = &(*p)->proximo;
+            *p = noOrigem->proximo;
+            free(noOrigem);
+            tamanhoSaldo--;
+        }
+    }
+}
 //Funções Leonardo
 
 //17
