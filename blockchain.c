@@ -17,7 +17,7 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 			printf("\nNonce: %u", inicio->bloco.nonce);
 			//imprime a longa data
       if (inicio->bloco.numero == 1)
-        printf("\nData: %s", inicio->bloco.data); //tem so uma msg
+        printf("\nData: %s", (char *)inicio->bloco.data);//de unsigned para char, evita wrning
       else
       {//assim sai fomatado
         printf("\nTransacoes:");
@@ -33,8 +33,8 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 
         printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
     }
-    printf("\nMinerador: %u", inicio->bloco.data[183]);
       }
+      printf("\nMinerador: %u", inicio->bloco.data[183]);
       //termina de imprimir o longa dt
 
 			printf("\nHash anterior: ");
@@ -45,12 +45,12 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
       for(i=0;i<SHA256_DIGEST_LENGTH;i++)
 				printf("%02x", inicio->hash[i]);
 
-			printf("\nProximo: %p", inicio->proximo);
+			printf("\nProximo: %p", (void *)inicio->proximo);//so pra deixar bonito e evitar um warning
 			return ;
 		}
 			inicio=inicio->proximo;
 	}
-  if(nunca == 0) printf("Nunhum bloco encontrado");
+  if(nunca == 0) printf("Nenhum bloco encontrado");
 	
 	return ;
 }
@@ -65,7 +65,6 @@ void imprimeTransacaoBloco(BlocoMinerado *inicio)
 			//imprime a longa data
       if (inicio->bloco.numero == 1){
         printf("\nData: %s", inicio->bloco.data); //tem so uma msg
-        transacao++;
       }
         
       else
@@ -80,29 +79,30 @@ void imprimeTransacaoBloco(BlocoMinerado *inicio)
         if (origem == 0 && destino == 0 && valor == 0) {
             break;
         }
-
-        printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
         transacao++;
     }
-    printf("\nMinerador: %u", inicio->bloco.data[183]);
+   
     
       }
+       printf("\nMinerador: %u", inicio->bloco.data[183]);
       //termina de imprimir o longa dt
 
-    printf("Transacoes totais: %d", transacao);
+    printf("\nTransacoes totais: %d", transacao);
       
 	return ;
 }
 
 void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
 {
-  int num =0, i,j;
+  if(n<0) return ;
+  int num = 0, i,j, nunca = 0;
   while(inicio != NULL){
 		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
 		if(inicio->bloco.data[183] == endereco)//achou o identificador sem passar n
 		{//uso -> e depois . pq bloco nao he um ponrteiro, entao uso .
 			printf("\nNumero: %u", inicio->bloco.numero);
 			printf("\nNonce: %u", inicio->bloco.nonce);
+      nunca = 1;
 			//mais complicado imprimir a data
       if (inicio->bloco.numero == 1)
         printf("\nData: %s", inicio->bloco.data); //tem so uma msg
@@ -121,8 +121,6 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
 
         printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
     }
-    printf("\nMinerador: %u", inicio->bloco.data[183]);
-      }
 
       printf("\nHash anterior: ");
 			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
@@ -132,14 +130,16 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
       for(i=0;i<SHA256_DIGEST_LENGTH;i++)
 				printf("%02x", inicio->hash[i]);
 
-			printf("\nProximo: %p", inicio->proximo);
+			printf("\nProximo: %p", (void *)inicio->proximo);
 			num++;
 		}
+    printf("\nMinerador: %u", inicio->bloco.data[183]);//as vezes faz cast, as vezes nao
 		
-    if(num==n) return ;
+    if(num<=n) return ;
     inicio=inicio->proximo;
     
 	}
+  if (nunca == 0) printf("Nada foi achado");
   return ;
 }
 //KIA final
