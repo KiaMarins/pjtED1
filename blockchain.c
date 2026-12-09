@@ -122,7 +122,7 @@ void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
 
         printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
     }
-
+	  }
       printf("\nHash anterior: ");
 			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
 				printf("%02x", inicio->bloco.hashAnterior[i]);
