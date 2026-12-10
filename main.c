@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "cabecalho.h"
 
 int main()
@@ -7,6 +8,16 @@ int main()
     BlocoMinerado *blockchain = NULL;
     unsigned int carteiraOriginal[256] = {0};
     MTRand rand = seedRand(1234567); //semente de geracao aleatoria
+
+    unsigned proximoNumero = 1;
+    unsigned char hashUltimo[SHA256_DIGEST_LENGTH];
+    unsigned char hashNovo[SHA256_DIGEST_LENGTH];
+    BlocoNaoMinerado pendente;
+    int temPendente = 0;   
+
+
+
+    memset(hashUltimo, 0, SHA256_DIGEST_LENGTH);
 
     int rodar = 1;
     unsigned int op;
@@ -24,6 +35,8 @@ int main()
         printf("5. Copiar, ordenar por nonce e imprimir n blocos\n");
         printf("6. Imprimir blocos agrupados por endereco minerador\n");
         printf("7. Desalocar blockchain e encerrar\n");
+        printf("8. Criar bloco nao minerado\n");
+        printf("9. Minerar bloco pendente\n");
         printf("0. Sair sem desalocar\n");
         printf("------------------------------------------------------------------------------\n");
         printf("Escolha uma opcao: ");
@@ -72,6 +85,38 @@ int main()
             case 7:
                 desalocaBlockchain(&blockchain);
                 rodar = 0;
+                break;
+
+            case 8:
+                if (temPendente) {
+                    printf("Ja existe um bloco pendente. Minere-o primeiro (opcao 9).\n");
+                    break;
+                }
+                if (proximoNumero == 1) {
+                    pendente = alocaBlocoNaoMinerado(1, NULL);
+                    inicializaBlocoGenesis(&pendente, &rand);
+                } else {
+                    pendente = alocaBlocoNaoMinerado(proximoNumero, hashUltimo);
+                    geraTransacoesBloco(&pendente, carteiraOriginal, &rand);
+                }
+                temPendente = 1;
+                printf("Bloco %u criado. Use a opcao 9 para minera-lo.\n", pendente.numero);
+                break;
+
+            case 9:
+                if (!temPendente) {
+                    printf("Nao ha bloco pendente. Crie um com a opcao 8.\n");
+                    break;
+                }
+                mineraBloco(&pendente, hashNovo);                       /* acha o nonce válido */
+                insereBlocoBlockchain(&blockchain, pendente, hashNovo); /* entra na lista */
+                atualizaCarteira(carteiraOriginal, &pendente);          /* transações e recompensa */
+
+                memcpy(hashUltimo, hashNovo, SHA256_DIGEST_LENGTH);
+                proximoNumero++;
+                temPendente = 0;
+                printf("Bloco %u minerado com sucesso (nonce %u).\n",
+                       pendente.numero, pendente.nonce);
                 break;
 
             case 0:
