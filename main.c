@@ -28,7 +28,7 @@ int main()
 
     while (rodar)
     {
-        printf("\n1. Imprimir todos os campos de um bloco\n");
+        printf("1. Imprimir todos os campos de um bloco\n");
         printf("2. Imprimir quantidade de transacoes por bloco (do ultimo ao primeiro)\n");
         printf("3. Imprimir n primeiros blocos de um endereco minerador\n");
         printf("4. Executar rollback (desfazer transacoes de p ate q)\n");
@@ -40,7 +40,6 @@ int main()
         printf("0. Sair sem desalocar\n");
         printf("------------------------------------------------------------------------------\n");
         printf("Escolha uma opcao: ");
-        scanf("%u", &op);
         if (scanf("%u", &op) != 1) //entrada invalida ou fim da entrada
             break;
 
