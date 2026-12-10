@@ -108,9 +108,9 @@ int main()
                     printf("Nao ha bloco pendente. Crie um com a opcao 8.\n");
                     break;
                 }
-                mineraBloco(&pendente, hashNovo);                       /* acha o nonce válido */
-                insereBlocoBlockchain(&blockchain, pendente, hashNovo); /* entra na lista */
-                atualizaCarteira(carteiraOriginal, &pendente);          /* transações e recompensa */
+                mineraBloco(&pendente, hashNovo);                      
+                insereBlocoBlockchain(&blockchain, pendente, hashNovo); 
+                atualizaCarteira(carteiraOriginal, &pendente);         
 
                 memcpy(hashUltimo, hashNovo, SHA256_DIGEST_LENGTH);
                 proximoNumero++;
