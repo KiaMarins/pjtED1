@@ -550,6 +550,19 @@ void geraTransacoesBloco(BlocoNaoMinerado *bloco, unsigned int carteira[256], MT
         }
     }
 }
+
+void liberaListaSaldo(void)
+{
+    NoSaldo *n = listaSaldo;
+    while (n != NULL) {
+        NoSaldo *prox = n->proximo;
+        free(n);
+        n = prox;
+    }
+    listaSaldo = NULL;
+    tamanhoSaldo = 0;
+    listaIniciada = 0;
+}
 //Funções Leonardo
 
 //17
