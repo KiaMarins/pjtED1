@@ -41,6 +41,8 @@ int main()
         printf("------------------------------------------------------------------------------\n");
         printf("Escolha uma opcao: ");
         scanf("%u", &op);
+        if (scanf("%u", &op) != 1) //entrada invalida ou fim da entrada
+            break;
 
         switch (op)
         {
