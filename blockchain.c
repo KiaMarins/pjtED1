@@ -51,7 +51,7 @@ void imprimeInformacaoBloco(BlocoMinerado *inicio, unsigned int numBloco)
 		}
 			inicio=inicio->proximo;
 	}
-  if(nunca == 0) printf("Nenhum bloco encontrado\n");
+  if(nunca == 0) printf("Nenhum bloco encontrado");
 	
 	return ;
 }
