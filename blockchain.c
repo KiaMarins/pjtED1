@@ -95,51 +95,49 @@ void imprimeTransacaoBloco(BlocoMinerado *inicio)
 
 void imprimeAteN(BlocoMinerado *inicio, int n, int endereco)
 {
-  if(n<0) return ;
-  int num = 0, i,j, nunca = 0;
-  while(inicio != NULL){
-		//Nao he ponteiro de ponteiro entao posso me mover com o proprio *inicio
-		if(inicio->bloco.data[183] == endereco)//achou o identificador sem passar n
-		{//uso -> e depois . pq bloco nao he um ponrteiro, entao uso .
-			printf("\nNumero: %u", inicio->bloco.numero);
-			printf("\nNonce: %u", inicio->bloco.nonce);
+  if(n<=0) return ;
+  int num = 0, i, j, nunca = 0;
+  while(inicio != NULL && num < n){
+    //so entra aqui se o bloco for do endereco pedido
+    if(inicio->bloco.data[183] == endereco)
+    {
       nunca = 1;
-			//mais complicado imprimir a data
+      printf("\nNumero: %u", inicio->bloco.numero);
+      printf("\nNonce: %u", inicio->bloco.nonce);
+
       if (inicio->bloco.numero == 1)
-        printf("\nData: %s", inicio->bloco.data); //tem so uma msg
+        printf("\nData: %s", (char *)inicio->bloco.data);
       else
-      {//assim sai fomatado
+      {
         printf("\nTransacoes:");
         for (j = 0; j < 183; j += 3) {
           unsigned char origem = inicio->bloco.data[j];
           unsigned char destino = inicio->bloco.data[j + 1];
           unsigned char valor = inicio->bloco.data[j + 2];
 
-        //se der 3 0's, chegamos ao minerador na vdd
-        if (origem == 0 && destino == 0 && valor == 0) {
+          //se der 3 0's, chegamos ao minerador na vdd
+          if (origem == 0 && destino == 0 && valor == 0) {
             break;
-        }
+          }
 
-        printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
-    }
-	  }
+          printf("\nOrigem: %u \nDestino: %u \nValor: %u BTC", origem, destino, valor);
+        }
+      }
+
+      printf("\nMinerador: %u", inicio->bloco.data[183]);
       printf("\nHash anterior: ");
-			for(i=0;i<SHA256_DIGEST_LENGTH;i++)
-				printf("%02x", inicio->bloco.hashAnterior[i]);
+      for(i=0;i<SHA256_DIGEST_LENGTH;i++)
+        printf("%02x", inicio->bloco.hashAnterior[i]);
 
       printf("\nHash: ");
       for(i=0;i<SHA256_DIGEST_LENGTH;i++)
-				printf("%02x", inicio->hash[i]);
+        printf("%02x", inicio->hash[i]);
 
-			printf("\nProximo: %p", (void *)inicio->proximo);
-			num++;
-		}
-    printf("\nMinerador: %u", inicio->bloco.data[183]);//as vezes faz cast, as vezes nao
-		
-    if(num<=n) return ;
-    inicio=inicio->proximo;
-    
-	}
+      printf("\n-----------------------------");
+      num++;   //conta quantos blocos desse endereco ja saiu
+    }
+    inicio = inicio->proximo;   //anda sempre, achou ou nao
+  }
   if (nunca == 0) printf("Nada foi achado");
   return ;
 }
