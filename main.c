@@ -20,7 +20,7 @@ int main()
     memset(hashUltimo, 0, SHA256_DIGEST_LENGTH);
 
     int rodar = 1;
-    unsigned int op;
+    unsigned int op=0;
 
     //var auxiliares
     unsigned int numBloco;
